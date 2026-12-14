@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kinney Aviation">
-  <rect width="64" height="64" rx="8" fill="#0b1f3a"/>
-  <path fill="#c4a35a" d="M10 34c12-1.5 22-9 28-17l3 6c-5 6.5-14 12-25 14.5L14 50h-4V34zm34-12l16 5-3.5 2.5-10-1.5-6.5 11-4-1.5 5-12 3-4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nor Aviation">
+  <rect width="64" height="64" rx="8" fill="#121417"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="#c4a35a" stroke-width="2"/>
+  <circle cx="32" cy="32" r="8" fill="none" stroke="#8f9aa5" stroke-width="1.5"/>
+  <path fill="#b8733a" d="M18 20l14 12 14-12-4 2-10 8-10-8zM18 44l14-12 14 12-4-2-10-8-10 8z"/>
+  <path fill="#eceae7" d="M30 14h4v36h-4z"/>
+  <path fill="#8f9aa5" d="M26 48h12v3H26z"/>
 </svg>

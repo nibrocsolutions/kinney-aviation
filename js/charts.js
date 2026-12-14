@@ -8,16 +8,15 @@
     downtimeDays: 9,
   };
 
-  const KINNEY = {
+  const NOR = {
     labor: 1650,
     partsMarkup: 280,
     ferryOut: 0,
-    ferryBack: 180, // reposition / fuel share when needed
+    ferryBack: 180,
     hangarTransient: 90,
     downtimeDays: 4,
   };
 
-  /** Extra annual maintenance burden scales lightly with hours */
   function utilizationFactor(hours) {
     return 0.85 + hours / 500;
   }
@@ -31,43 +30,42 @@
         TRADITIONAL.ferryBack +
         TRADITIONAL.hangarTransient) *
       u;
-    const kinney =
-      (KINNEY.labor +
-        KINNEY.partsMarkup +
-        KINNEY.ferryOut +
-        KINNEY.ferryBack +
-        KINNEY.hangarTransient) *
+    const nor =
+      (NOR.labor +
+        NOR.partsMarkup +
+        NOR.ferryOut +
+        NOR.ferryBack +
+        NOR.hangarTransient) *
       u;
-    return { traditional, kinney, save: traditional - kinney };
+    return { traditional, nor, save: traditional - nor };
   }
 
   function savingsBreakdown(hours) {
     const u = utilizationFactor(hours);
     return {
-      Ferry: (TRADITIONAL.ferryOut + TRADITIONAL.ferryBack - KINNEY.ferryOut - KINNEY.ferryBack) * u,
-      "Parts markup": (TRADITIONAL.partsMarkup - KINNEY.partsMarkup) * u,
-      Labor: (TRADITIONAL.labor - KINNEY.labor) * u,
-      Hangar: (TRADITIONAL.hangarTransient - KINNEY.hangarTransient) * u,
+      Ferry: (TRADITIONAL.ferryOut + TRADITIONAL.ferryBack - NOR.ferryOut - NOR.ferryBack) * u,
+      "Parts markup": (TRADITIONAL.partsMarkup - NOR.partsMarkup) * u,
+      Labor: (TRADITIONAL.labor - NOR.labor) * u,
+      Hangar: (TRADITIONAL.hangarTransient - NOR.hangarTransient) * u,
     };
   }
 
   function fiveYearSeries(hours) {
-    const { traditional, kinney } = cycleCosts(hours);
-    // Mid-cycle years assume ~55% of a full annual event cost (100-hr / squawks)
+    const { traditional, nor } = cycleCosts(hours);
     const midT = traditional * 0.55;
-    const midK = kinney * 0.55;
+    const midN = nor * 0.55;
     const t = [];
-    const k = [];
+    const n = [];
     let ct = 0;
-    let ck = 0;
+    let cn = 0;
     for (let y = 1; y <= 5; y++) {
       const isAnnualHeavy = y % 2 === 1;
       ct += isAnnualHeavy ? traditional : midT;
-      ck += isAnnualHeavy ? kinney : midK;
+      cn += isAnnualHeavy ? nor : midN;
       t.push(Math.round(ct));
-      k.push(Math.round(ck));
+      n.push(Math.round(cn));
     }
-    return { traditional: t, kinney: k };
+    return { traditional: t, nor: n };
   }
 
   const money = new Intl.NumberFormat("en-US", {
@@ -76,13 +74,14 @@
     maximumFractionDigits: 0,
   });
 
-  const navy = "#0b1f3a";
-  const sky = "#5b9fc6";
-  const brass = "#c4a35a";
-  const muted = "#5a7388";
+  const ink = "#121417";
+  const copper = "#b8733a";
+  const gold = "#c4a35a";
+  const steel = "#5c6670";
+  const soft = "#8f9aa5";
 
-  Chart.defaults.font.family = '"Barlow", system-ui, sans-serif';
-  Chart.defaults.color = muted;
+  Chart.defaults.font.family = '"Montserrat", system-ui, sans-serif';
+  Chart.defaults.color = steel;
 
   let chartCycle;
   let chartFive;
@@ -94,14 +93,14 @@
   }
 
   function render(hours) {
-    const { traditional, kinney, save } = cycleCosts(hours);
+    const { traditional, nor, save } = cycleCosts(hours);
     const five = fiveYearSeries(hours);
     const breakdown = savingsBreakdown(hours);
-    const daysSaved = TRADITIONAL.downtimeDays - KINNEY.downtimeDays;
+    const daysSaved = TRADITIONAL.downtimeDays - NOR.downtimeDays;
 
     document.getElementById("summary-save").textContent = money.format(save);
     document.getElementById("summary-five").textContent = money.format(
-      five.traditional[4] - five.kinney[4]
+      five.traditional[4] - five.nor[4]
     );
     document.getElementById("summary-days").textContent = String(daysSaved);
 
@@ -109,13 +108,13 @@
     chartCycle = new Chart(document.getElementById("chart-cycle"), {
       type: "bar",
       data: {
-        labels: ["Traditional shop + ferry", "Kinney Aviation"],
+        labels: ["Traditional shop + ferry", "Nor Aviation"],
         datasets: [
           {
             label: "Cost per cycle",
-            data: [Math.round(traditional), Math.round(kinney)],
-            backgroundColor: [sky, brass],
-            borderRadius: 3,
+            data: [Math.round(traditional), Math.round(nor)],
+            backgroundColor: [soft, copper],
+            borderRadius: 2,
             barPercentage: 0.55,
           },
         ],
@@ -136,7 +135,7 @@
             ticks: {
               callback: (v) => "$" + Number(v).toLocaleString(),
             },
-            grid: { color: "rgba(11,31,58,0.06)" },
+            grid: { color: "rgba(18,20,23,0.06)" },
           },
           x: { grid: { display: false } },
         },
@@ -152,17 +151,17 @@
           {
             label: "Traditional",
             data: five.traditional,
-            borderColor: sky,
-            backgroundColor: "rgba(91,159,198,0.15)",
+            borderColor: soft,
+            backgroundColor: "rgba(143,154,165,0.16)",
             fill: true,
             tension: 0.28,
             pointRadius: 4,
           },
           {
-            label: "Kinney Aviation",
-            data: five.kinney,
-            borderColor: navy,
-            backgroundColor: "rgba(11,31,58,0.08)",
+            label: "Nor Aviation",
+            data: five.nor,
+            borderColor: ink,
+            backgroundColor: "rgba(184,115,58,0.1)",
             fill: true,
             tension: 0.28,
             pointRadius: 4,
@@ -184,7 +183,7 @@
             ticks: {
               callback: (v) => "$" + Number(v).toLocaleString(),
             },
-            grid: { color: "rgba(11,31,58,0.06)" },
+            grid: { color: "rgba(18,20,23,0.06)" },
           },
           x: { grid: { display: false } },
         },
@@ -201,7 +200,7 @@
         datasets: [
           {
             data: breakValues,
-            backgroundColor: [navy, sky, brass, "#8fb8c9"],
+            backgroundColor: [ink, soft, copper, gold],
             borderWidth: 0,
           },
         ],
@@ -223,13 +222,13 @@
     chartDown = new Chart(document.getElementById("chart-downtime"), {
       type: "bar",
       data: {
-        labels: ["Traditional", "Kinney Aviation"],
+        labels: ["Traditional", "Nor Aviation"],
         datasets: [
           {
             label: "Days",
-            data: [TRADITIONAL.downtimeDays, KINNEY.downtimeDays],
-            backgroundColor: [sky, brass],
-            borderRadius: 3,
+            data: [TRADITIONAL.downtimeDays, NOR.downtimeDays],
+            backgroundColor: [soft, copper],
+            borderRadius: 2,
             barPercentage: 0.55,
           },
         ],
@@ -249,7 +248,7 @@
           x: {
             beginAtZero: true,
             ticks: { stepSize: 1 },
-            grid: { color: "rgba(11,31,58,0.06)" },
+            grid: { color: "rgba(18,20,23,0.06)" },
           },
           y: { grid: { display: false } },
         },
