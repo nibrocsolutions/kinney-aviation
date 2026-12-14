@@ -48,11 +48,11 @@
       const email = String(data.get("email") || "").trim();
       const aircraft = String(data.get("aircraft") || "").trim();
       const body = String(data.get("body") || "").trim();
-      const subject = encodeURIComponent(`Kinney Aviation service request — ${aircraft}`);
+      const subject = encodeURIComponent(`Nor Aviation service request — ${aircraft}`);
       const message = encodeURIComponent(
         `Name: ${name}\nEmail: ${email}\nAircraft & location: ${aircraft}\n\n${body}`
       );
-      window.location.href = `mailto:contact@kinneyaviation.example?subject=${subject}&body=${message}`;
+      window.location.href = `mailto:ronincos@gmail.com?subject=${subject}&body=${message}`;
     });
   }
 })();
